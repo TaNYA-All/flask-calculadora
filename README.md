@@ -29,7 +29,8 @@ conda create --name <> python=3.10
 Como clonar el repositorio?
 
 ```
-git clone https://github.com/josueelias9/cibertec-clase.git
+git clone https://github.com/TaNYA-All/flask-calculadora.git
+
 ```
 
 
