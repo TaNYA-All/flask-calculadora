@@ -5,9 +5,9 @@
 <section class="mx-auto max-w-2xl">
   <div class="rounded-3xl border border-white/10 bg-white/5 p-8 shadow-2xl backdrop-blur">
     <p class="text-xs font-semibold uppercase tracking-[0.25em] text-indigo-300">JavaScript + Flask</p>
-    <h1 class="mt-3 text-3xl font-bold text-white sm:text-4xl">Calculadora de suma</h1>
+    <h1 class="mt-3 text-3xl font-bold text-white sm:text-4xl">Calculadora</h1>
     <p class="mt-2 text-sm text-slate-300">
-      Ingresa dos valores y envia el formulario para calcular la suma mediante fetch al backend.
+      Ingresa dos valores y selecciona la operación que deseas realizar.
     </p>
 
     <form id="calc" data-add-url="{{ url_for('jscode.add') }}"
@@ -18,13 +18,24 @@
           class="w-full rounded-xl border border-white/15 bg-slate-900/60 px-4 py-3 text-white outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-400/40">
       </label>
 
-      <div class="hidden text-center text-3xl font-bold text-indigo-300 sm:block">+</div>
+      <div id="operator-symbol" class="hidden text-center text-3xl font-bold text-indigo-300 sm:block">+</div>
 
       <label class="block">
         <span class="mb-2 block text-sm font-medium text-slate-200">Valor B</span>
         <input name="b" type="number" step="any" required placeholder="0"
           class="w-full rounded-xl border border-white/15 bg-slate-900/60 px-4 py-3 text-white outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-400/40">
       </label>
+
+        <label class="block">
+          <span class="mb-2 block text-sm font-medium text-slate-200">Operación</span>
+          <select id="operation-select" name="operacion"
+            class="w-full rounded-xl border border-white/15 bg-slate-900/60 px-4 py-3 text-white outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-400/40">
+            <option value="suma">Suma</option>
+            <option value="resta">Resta</option>
+            <option value="multiplicacion">Multiplicación</option>
+            <option value="division">División</option>
+          </select>
+        </label>
 
       <button id="submit-btn" type="submit"
         class="sm:col-span-3 inline-flex items-center justify-center rounded-xl bg-indigo-600 px-5 py-3 font-semibold text-white transition hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-300 disabled:cursor-not-allowed disabled:opacity-60">
@@ -42,15 +53,28 @@
 </section>
 
 <script>
+  const operatorSymbols = {
+    'suma': '+',
+    'resta': '-',
+    'multiplicacion': '×',
+    'division': '÷'
+  };
+
+  function updateOperatorSymbol() {
+    const select = document.getElementById('operation-select');
+    const symbol = document.getElementById('operator-symbol');
+    symbol.innerText = operatorSymbols[select.value];
+  }
+
   function addSubmit(ev) {
     ev.preventDefault();
     fetch({{ url_for('jscode.add')| tojson }}, {
-    method: 'POST',
+      method: 'POST',
       body: new FormData(this)
-  })
-        .then(parseJSON)
-    .then(addShow);
-    }
+    })
+      .then(parseJSON)
+      .then(addShow);
+  }
 
   function parseJSON(response) {
     return response.json();
@@ -62,7 +86,9 @@
   }
 
   var form = document.getElementById('calc');
+  var select = document.getElementById('operation-select');
   form.addEventListener('submit', addSubmit);
+  select.addEventListener('change', updateOperatorSymbol);
 </script>
 
 {% endblock %}
